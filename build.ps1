@@ -9,22 +9,15 @@ $PATH_BIN = Join-Path $PATH_PWD "bin"
 $PATH_OBJ = Join-Path $PATH_BIN "obj"
 $PATH_EXE = Join-Path $PATH_BIN "game.exe"
 
-# Set compiler and SDL2 paths.
-$Compiler = "C:\msys64\clang64\bin\clang++.exe"
-
-$SDL_CFLAGS = @(
-    "-IC:\msys64\clang64\include\SDL2",
-    "-D_REENTRANT"
-)
-
-$SDL_LIBS = @(
-    "-LC:\msys64\clang64\lib",
-    "-lSDL2"
-)
+# Set compiler and SDL2 directories.
+$Compiler = "clang++"
+$SDL_DIR = "C:\Libraries\SDL2"
+$SDL_INC = Join-Path $SDL_DIR "include\SDL2"
+$SDL_LIB = Join-Path $SDL_DIR "lib\x64"
+$SDL_DLL = Join-Path $SDL_DIR "lib\x64\SDL2.dll"
 
 # Set compile types.
-$COMPILE_VERSION = "-std=c++23"
-$FLAGS_BOTH = @("-g3", "-O0")
+$FLAGS_BOTH = @("-std=c++23", "-g", "-O0", "-D_REENTRANT")
 $FLAGS_COMP = @("-Wall", "-Wextra", "-Wpedantic")
 $FLAGS_LINK = @()
 
@@ -40,49 +33,52 @@ CompileFlags:
     Add:
         - -std=c++23
         - -I$PATH_INC
+        - -I$SDL_INC
         - -Wall
         - -Wextra
         - -Wpedantic
         - -D_REENTRANT
-        - -IC:/msys64/clang64/include/SDL2
 "@ | Set-Content (Join-Path $PATH_PWD ".clangd")
 
-# Gather and compile source files.
+# Compile source files.
 $Sources = Get-ChildItem $PATH_SRC -Recurse -Filter "*.cc" -File
 
 foreach ($Source in $Sources) {
     $Relative = $Source.FullName.Substring($PATH_SRC.Length)
     $Relative = $Relative.TrimStart('\', '/')
-    $Object = Join-Path $PATH_OBJ ([IO.Path]::ChangeExtension($Relative, ".o"))
+    $Object = Join-Path $PATH_OBJ ([IO.Path]::ChangeExtension($Relative, ".obj"))
 
     Write-Host "Compiling $Relative..."
 
-    $ObjectDir = Split-Path $Object -Parent
-    New-Item -ItemType Directory -Path $ObjectDir -Force | Out-Null
+    New-Item -ItemType Directory -Path (Split-Path $Object -Parent) -Force | Out-Null
 
-    & $Compiler $COMPILE_VERSION @FLAGS_BOTH @FLAGS_COMP @SDL_CFLAGS "-I$PATH_INC" -c $Source.FullName -o $Object
+    & $Compiler @FLAGS_BOTH @FLAGS_COMP "-I$PATH_INC" "-I$SDL_INC" -c $Source.FullName -o $Object
 
     if ($LASTEXITCODE -ne 0) {
         throw "Compilation failed: $Relative"
     }
 }
 
+# Link project.
 Write-Host "Linking project..."
 
-$Objects = Get-ChildItem $PATH_OBJ -Recurse -Filter "*.o" -File |
+$Objects = Get-ChildItem $PATH_OBJ -Recurse -Filter "*.obj" -File |
     ForEach-Object { $_.FullName }
 
-& $Compiler $COMPILE_VERSION @FLAGS_BOTH @FLAGS_LINK @Objects @SDL_LIBS -o $PATH_EXE
+& $Compiler @FLAGS_BOTH @FLAGS_LINK @Objects `
+    "-L$SDL_LIB" -lSDL2main -lSDL2 -o $PATH_EXE
 
 if ($LASTEXITCODE -ne 0) {
     throw "Linking failed"
 }
 
-Write-Host "-----"
+# Copy SDL2 runtime.
+Copy-Item $SDL_DLL $PATH_BIN -Force
 
+# Run executable.
+Write-Host "-----"
 & $PATH_EXE
 $RESULT = $LASTEXITCODE
-
 Write-Host "-----"
 Write-Host $RESULT
 
