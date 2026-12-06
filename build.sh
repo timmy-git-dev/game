@@ -1,14 +1,5 @@
 set -e
 
-if [[ "$1" == "lin" ]]; then
-    TARGET="x86_64-pc-linux-gnu"
-elif [[ "$1" == "win" ]]; then
-    TARGET="x86_64-w64-windows-gnu"
-else
-    echo "No target specified!"
-    exit
-fi
-
 # Set project directories.
 PATH_PWD="$PWD"
 PATH_INC="$PATH_PWD/inc"
@@ -16,6 +7,8 @@ PATH_SRC="$PATH_PWD/src"
 PATH_BIN="$PATH_PWD/bin"
 PATH_OBJ="$PATH_BIN/obj"
 PATH_EXE="$PATH_BIN/game.exe"
+
+TARGET="x86_64-pc-linux-gnu"
 
 # Set compile types.
 COMPILE_VERSION="-std=c++23"
