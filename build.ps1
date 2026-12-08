@@ -10,8 +10,8 @@ $PATH_OBJ = Join-Path $PATH_BIN "obj"
 $PATH_EXE = Join-Path $PATH_BIN "game.exe"
 
 # Set compiler and SDL2 directories.
-$Compiler = "C:\Program Files\LLVM\bin\clang-cl.exe"
-$SDL_DIR = "C:\Libraries\SDL2.32.10"
+$Compiler = "g++"
+$SDL_DIR = "C:\Libraries\SDL2-2.32.10"
 $SDL_INC = Join-Path $SDL_DIR "include"
 $SDL_LIB = Join-Path $SDL_DIR "lib\x64"
 $SDL_DLL = Join-Path $SDL_LIB "SDL2.dll"
@@ -30,7 +30,7 @@ New-Item -ItemType Directory -Path $PATH_OBJ -Force | Out-Null
 # Generate .clangd.
 @"
 CompileFlags:
-    Compiler: clang-cl
+    Compiler: g++
     Add:
         - /std:c++latest
         - /I$PATH_INC
