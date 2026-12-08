@@ -17,7 +17,7 @@ $SDL_DLL = "$PATH_LIB\SDL2.dll"
 
 $FLAGS_BOTH = @("-std=c++23", "-Wall", "-Wextra", "-Wpedantic")
 $FLAGS_COMP = @("-I$PATH_INC", "-I$SDL_INC")
-$FLAGS_LINK = @("-L$SDL_LIB", "-lmingw32", "-lSDL2main", "-lSDL2")
+$FLAGS_LINK = @("-L$SDL_LIB", "-lmingw32", "-lSDL2main", "-lSDL2", "-lopengl32")
 
 
 if (Test-Path $PATH_BIN) {
@@ -39,7 +39,7 @@ CompileFlags:
 
 
 Write-Host "Compiling..."
-$Sources = Get-ChildItem $PATH_SRC -Recurse -Filter "*.cc" -File
+$Sources = Get-ChildItem $PATH_SRC -Recurse -File | Where-Object { $_.Extension -in @(".cc", ".cpp", ".c") }
 $Objects = @()
 
 foreach ($Source in $Sources) {
