@@ -1,1 +1,1 @@
-g++ -IC:\Libraries\SDL2-2.32.10\x86_64-w64-mingw32\include src\main.cc -LC:\Libraries\SDL2-2.32.10\x86_64-w64-mingw32\lib -lmingw32 -lSDL2main -lSDL2 -o test.exe
+g++ -std=c++23 -Wall -Wextra -Wpedantic -Iinc -Isrc -IC:\Libraries\SDL2-2.32.10\x86_64-w64-mingw32\include src\main.cc src\glad\gl.c -LC:\Libraries\SDL2-2.32.10\x86_64-w64-mingw32\lib -lmingw32 -lSDL2main -lSDL2 -lopengl32 -o bin\game.exe
