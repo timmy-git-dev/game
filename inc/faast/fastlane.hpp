@@ -43,8 +43,6 @@ namespace FL {
         std::this_thread::sleep_for(std::chrono::microseconds(T));
     } void waitHours(int T) { //in hours
         std::this_thread::sleep_for(std::chrono::hours(T)); //windows can detekt game crashing
-    } void waitDays(int T) { //in days
-        std::this_thread::sleep_for(std::chrono::days(T)); //windows can detekt game crashing
     }
 
 

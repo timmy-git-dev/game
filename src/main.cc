@@ -57,13 +57,12 @@ int main() {
     // Testing to determine the OpenGL version.
     std::cout << "OpenGL version: " << glGetString(GL_VERSION) << '\n';
 
-
     static const GLfloat g_vertex_buffer_data[] = {
-        -1.0f, -1.0f,  0.0f,
-         1.0f, -1.0f,  0.0f,
-         0.0f,  1.0f,  0.0f,
+        -0.9f, -0.9f, 0.0f,
+        0.9f, -0.9f, 0.0f,
+        0.9f,  0.9f, 0.0f,
+        -0.9f,  0.9f, 0.0f,
     };
-
     // Note: Most "GLuint"s refer to handles, or IDs to OpenGL objects stored on the GPU. It is not an address to any memory, and a handle to different
     //       objects may have the same ID, but are not the same.
 
@@ -72,14 +71,25 @@ int main() {
     GLuint VertexArrayID;
     glGenVertexArrays(1, &VertexArrayID);
     glBindVertexArray(VertexArrayID);
+    
 
    // Create the vertex buffer, note that this is just 1 example of a "buffer", which is essentially just data passed to the GPU as a sequence of bytes.
    // In this specific case, it is sent to the GPU and used for every vertex shader call, and is the sizeof() the entire buffer. Later, glVertexAttribPointer is used each frame
    // to indicate that every 3 floats are for a single "vertex" in a vertex shader, which make up it's 3 xyz coordinates.
    GLuint vertexbuffer;
+   GLuint IndexBuffer;
+
+   glGenBuffers(1, &IndexBuffer);
+   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, IndexBuffer);
    glGenBuffers(1, &vertexbuffer);
    glBindBuffer(GL_ARRAY_BUFFER, vertexbuffer);
    glBufferData(GL_ARRAY_BUFFER, sizeof(g_vertex_buffer_data), g_vertex_buffer_data, GL_STATIC_DRAW);
+
+   static const GLuint g_index_buffer_data[] = {
+       0, 1, 2, //Triangle 1
+       0, 2, 3 //Triangle 2
+   };
+   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(g_index_buffer_data), g_index_buffer_data, GL_DYNAMIC_DRAW);
 
    // Create the shaders, note that you can keep individual vertex and fragment shader handles if you want to
    // "mix and match" vertex/fragment shaders, but you will need separate programs for each pair of shaders.
@@ -103,7 +113,7 @@ int main() {
             }
         }
 
-        glClearColor(0.12f, 0.12f, 0.12f, 1.0f);
+        glClearColor(0.7f, 0.7f, 0.7f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // This full block of code is used just for binding the shader and it's parameters, to draw different "meshes" with a
@@ -113,7 +123,7 @@ int main() {
         glBindBuffer(GL_ARRAY_BUFFER, vertexbuffer);
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void*)0);
 
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawElements( GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr );
         glDisableVertexAttribArray(0);
 
         SDL_GL_SwapWindow(_window);
