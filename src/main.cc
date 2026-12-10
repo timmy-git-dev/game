@@ -5,12 +5,13 @@
 #include <iostream>
 #include <comon/shader.hh>
 
-int main()
-{
+int main() {
     SDL_SetMainReady();
 
-    if (SDL_Init(SDL_INIT_VIDEO) != 0)
-        return std::cerr << SDL_GetError() << '\n', 1;
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        std::cout << SDL_GetError() << '\n';
+        return 1;
+    }
 
     // Request OpenGL 3.3 Core.
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
@@ -18,91 +19,108 @@ int main()
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
-    SDL_Window* window = SDL_CreateWindow(
-        "OpenGL Triangle",
+    SDL_Window* _window = SDL_CreateWindow(
+        "Example",
         SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED,
         960, 540,
         SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE
     );
 
-    if (!window)
-        return std::cerr << SDL_GetError() << '\n', SDL_Quit(), 1;
+    if (!_window) {
+        std::cout << SDL_GetError() << '\n';
+        SDL_Quit();
+        return 1;
+    }
 
-    SDL_GLContext context = SDL_GL_CreateContext(window);
+    SDL_GLContext _context = SDL_GL_CreateContext(_window);
 
-    if (!context)
-        return std::cerr << SDL_GetError() << '\n',
-               SDL_DestroyWindow(window), SDL_Quit(), 1;
+    if (!_context) {
+        std::cout << SDL_GetError() << '\n';
+        SDL_DestroyWindow(_window);
+        SDL_Quit();
+        return 1;
+    }
 
     // Load OpenGL functions AFTER creating the context.
-    if (!gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress))
-        return std::cerr << "Failed to initialize GLAD\n",
-               SDL_GL_DeleteContext(context),
-               SDL_DestroyWindow(window), SDL_Quit(), 1;
+    if (!gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress)) {
+        std::cout << "Failed to initialize GLAD\n";
+        SDL_GL_DeleteContext(_context);
+        SDL_DestroyWindow(_window);
+        SDL_Quit();
+        return 1;
+    }
 
+    // Set VSync, such that SDL will only swap the render-buffer if the time matches your monitors refresh rate (i.e: 60hz or 144hz for example.)
     SDL_GL_SetSwapInterval(1);
 
-    int width, height;
-    SDL_GL_GetDrawableSize(window, &width, &height);
-    glViewport(0, 0, width, height);
+    // Testing to determine the OpenGL version.
+    std::cout << "OpenGL version: " << glGetString(GL_VERSION) << '\n';
 
-    //creating the Vertex Array Object
+
+    static const GLfloat g_vertex_buffer_data[] = {
+        -1.0f, -1.0f,  0.0f,
+         1.0f, -1.0f,  0.0f,
+         0.0f,  1.0f,  0.0f,
+    };
+
+    // Note: Most "GLuint"s refer to handles, or IDs to OpenGL objects stored on the GPU. It is not an address to any memory, and a handle to different
+    //       objects may have the same ID, but are not the same.
+
+    // Create the vertex buffer's ID, note that this is used in combination with glEnableVertexAttribArray to assign the buffer to the "layout = 0" in the shader.
+    // Typically, you would bind the vertex array, then do glEnableVertexAttribArray each frame, but because we only have 1 , it never un-binds.
     GLuint VertexArrayID;
     glGenVertexArrays(1, &VertexArrayID);
     glBindVertexArray(VertexArrayID);
 
-    static const GLfloat g_vertex_buffer_data[] = {
-   -1.0f, -1.0f, 0.0f,
-   1.0f, -1.0f, 0.0f,
-   0.0f,  1.0f, 0.0f,
-   };
-
-   //create buffer
+   // Create the vertex buffer, note that this is just 1 example of a "buffer", which is essentially just data passed to the GPU as a sequence of bytes.
+   // In this specific case, it is sent to the GPU and used for every vertex shader call, and is the sizeof() the entire buffer. Later, glVertexAttribPointer is used each frame
+   // to indicate that every 3 floats are for a single "vertex" in a vertex shader, which make up it's 3 xyz coordinates.
    GLuint vertexbuffer;
    glGenBuffers(1, &vertexbuffer);
    glBindBuffer(GL_ARRAY_BUFFER, vertexbuffer);
    glBufferData(GL_ARRAY_BUFFER, sizeof(g_vertex_buffer_data), g_vertex_buffer_data, GL_STATIC_DRAW);
 
-   //call the shader
-    GLuint programID = LoadShaders("SimpleVertexShader.vertexshader", "SimpleFragmentShader.fragmentshader");
-    std::cout << "OpenGL version: " << glGetString(GL_VERSION) << '\n';
+   // Create the shaders, note that you can keep individual vertex and fragment shader handles if you want to
+   // "mix and match" vertex/fragment shaders, but you will need separate programs for each pair of shaders.
+    GLuint _program = LoadShaders("dat/example.vert", "dat/example.frag");
 
-    bool running = true;
-    SDL_Event event;
+    bool      _running = true;
+    SDL_Event _event;
 
-    while (running)
-    {
-        while (SDL_PollEvent(&event))
-        {
-            if (event.type == SDL_QUIT)
-                running = false;
-
-            if (event.type == SDL_WINDOWEVENT &&
-                event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
+    while (_running) {
+        while (SDL_PollEvent(&_event)) {
+            if (_event.type == SDL_QUIT)
             {
-                int width, height;
-                SDL_GL_GetDrawableSize(window, &width, &height);
-                glViewport(0, 0, width, height);
+                _running = false;
+            }
+
+            if (_event.type == SDL_WINDOWEVENT && _event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
+            {
+                int _width, _height;
+                SDL_GL_GetDrawableSize(_window, &_width, &_height);
+                glViewport(0, 0, _width, _height);
             }
         }
 
         glClearColor(0.12f, 0.12f, 0.12f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        glUseProgram(programID);
+        // This full block of code is used just for binding the shader and it's parameters, to draw different "meshes" with a
+        // single program, you can (and for performance reasons, should) keep the program bound for all usages of that shader.
+        glUseProgram(_program);
         glEnableVertexAttribArray(0);
         glBindBuffer(GL_ARRAY_BUFFER, vertexbuffer);
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void*)0);
-        //drawing the triangle
+
         glDrawArrays(GL_TRIANGLES, 0, 3);
         glDisableVertexAttribArray(0);
 
-        SDL_GL_SwapWindow(window);
+        SDL_GL_SwapWindow(_window);
     }
 
-    SDL_GL_DeleteContext(context);
-    SDL_DestroyWindow(window);
+    SDL_GL_DeleteContext(_context);
+    SDL_DestroyWindow(_window);
     SDL_Quit();
 
     return 0;

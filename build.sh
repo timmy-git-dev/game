@@ -12,13 +12,14 @@ TARGET="x86_64-pc-linux-gnu"
 
 # Set compile types.
 COMPILE_VERSION="-std=c++23"
-FLAGS_BOTH="-g3 -O0 -D_REENTRANT"
+FLAGS_BOTH="-g3 -O0 -D_REENTRANT -Wall -Wextra -Wpedantic"
 FLAGS_COMP="-I/usr/include/SDL2"
-FLAGS_LINK="-lSDL2"
+FLAGS_LINK="-lSDL2 -lGL"
 
-# Re-create the object directory & delete the old executable.
-rm -rf $PATH_OBJ
+# Re-create the full bin directory.
+rm -rf $PATH_BIN
 mkdir -p $PATH_OBJ
+cp -r dat bin/dat
 
 # Create the .clangd file to ensure IDE-syntax works correctly.
 cat <<EOF > ${PATH_PWD}/.clangd
@@ -49,12 +50,26 @@ for PATH_SRC_CC in $PATHS_CC; do
 
     clang++ --target="$TARGET" $COMPILE_VERSION $FLAGS_BOTH $FLAGS_COMP -I$PATH_INC -c "$PATH_SRC_CC" -o "$PATH_OBJ_O"
 done
+PATHS_C=$(find "$PATH_SRC" -type f -name "*.c")
+for PATH_SRC_C in $PATHS_C; do
+    PATH_REL_C="${PATH_SRC_C#$PATH_SRC}"
+    PATH_OBJ_O="$PATH_OBJ${PATH_REL_C%.c}.o"
+    PATH_SUB_OBJ="${PATH_OBJ_O%/*}"
+
+    echo "  Compiling $PATH_REL_C..."
+
+    mkdir -p "$PATH_SUB_OBJ"
+
+    clang++ --target="$TARGET" $COMPILE_VERSION $FLAGS_BOTH $FLAGS_COMP -I$PATH_INC -c "$PATH_SRC_C" -o "$PATH_OBJ_O"
+done
 
 echo "Linking project..."
 
 # Gather all compiled object files and link the project.
 PATHS_O=$(find "$PATH_OBJ" -type f -name "*.o")
 clang++ --target="$TARGET" $COMPILE_VERSION  $FLAGS_BOTH $FLAGS_LINK $PATHS_O -o $PATH_EXE
+
+cd bin
 
 set +e
 echo "-----"
