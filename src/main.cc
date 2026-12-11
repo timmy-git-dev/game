@@ -100,7 +100,7 @@ int main() {
     SDL_Event _event;
     World _world;
 
-    _world.ListFiles(); //outputing all World txts
+    _world._createDebugWorld(true);
 
     while (_running) {
         while (SDL_PollEvent(&_event)) {
