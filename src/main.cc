@@ -4,6 +4,7 @@
 #include <glad/gl.h>
 #include <iostream>
 #include <comon/shader.hh>
+#include <comon/GameLogic.hh>
 
 int main() {
     SDL_SetMainReady();
@@ -97,6 +98,9 @@ int main() {
 
     bool      _running = true;
     SDL_Event _event;
+    World _world;
+
+    _world.ListFiles(); //outputing all World txts
 
     while (_running) {
         while (SDL_PollEvent(&_event)) {
