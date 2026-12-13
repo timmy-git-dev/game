@@ -32,33 +32,75 @@ class blocks { //for the world saving
         public:
 
         void _createDebugWorld(bool _outputWorldData) {
+            __World.push_back({});
+            __World[0].name.push_back({});
             __World[0].name = "Debug_World";
-            __World[0].maxX = 14;
-            __World[0].maxY = 4;
+            __World[0].maxX = 15;
+            __World[0].maxY = 5;
 
-            for(size_t i = 0; i > __World[0].maxX; i++) {
+            for(int i = 0; i < __World[0].maxX; i++) {
+                __World[0].data.push_back({});
+                __World[0].data[i].push_back(i);
+                std::cout << "pushed back: " << i << std::endl;
+            } std::cout << "stopped pushing back X\n";
+            for(int i = 0; i < __World[0].maxY; i++) {
+                __World[0].data[1].push_back({});
+                __World[0].data[1].push_back(i);
+
+                __World[0].data[3].push_back({});
+                __World[0].data[3].push_back(i);
+
+                __World[0].data[3].push_back({});
+                __World[0].data[3].push_back(i);
+
+                __World[0].data[3].push_back({});
+                __World[0].data[3].push_back(i);
+                std::cout << "pushed back: " << i << std::endl;
+            } std::cout << "stopped pushing back Y \n";
+
+            for(int x = 0; x < __World[0].maxX; x++) {
+                __World[0].data.push_back({});
+
+                for(int y = 0; y < __World[0].maxY; y++) {
+                    __World[0].data[x].push_back(0);
+                }
+            }
+            
+
+            int maxYL = 0;
+            
+
+            for(int i = 0; i < (__World[0].maxX); i++) {
+                std::cout << " loop start\n";
+                std::cout << "i=" << i << " size=" << __World[0].data[i].size() << std::endl;
+                maxYL = 0;
                 //at y 0
-                __World[0].data[i][0] = 1;
+                __World[0].data[i][maxYL] = 1;
                 //at y 1
-                __World[0].data[i][1] = 1;
+                maxYL = 1;
+                __World[0].data[i][maxYL] = 1;
                 //at y 2
-                __World[0].data[i][2] = 1;
+                maxYL = 2;
+                __World[0].data[i][maxYL] = 1;
                 //at y 3
-                __World[0].data[i][3] = 1;
+                maxYL = 3;
+                __World[0].data[i][maxYL] = 1;
                 //at y 4
-                __World[0].data[i][4] = 2;
+                maxYL = 4;
+                __World[0].data[i][maxYL] = 1;
+                std::cout << "loop\n";
             }
 
             if(_outputWorldData) {
-                for(size_t i = 0; i > __World[0].maxX; i++) {
+                for(int i = 0; i < __World[0].maxX; i++) {
                 //at y 0
-                std::cout <<__World[0].data[i][0];
+                std::cout << __World[0].data[i][0];
                 //at y 1
-                std::cout <<__World[0].data[i][1];
+                std::cout << __World[0].data[i][1];
                 //at y 2
-                std::cout <<__World[0].data[i][2];
+                std::cout << __World[0].data[i][2];
                 //at y 3
-                std::cout <<__World[0].data[i][3];
+                std::cout << __World[0].data[i][3];
                 //at y 4
                 std::cout << __World[0].data[i][4] << std::endl;
             }
