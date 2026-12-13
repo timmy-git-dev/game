@@ -97,6 +97,10 @@ int main() {
     GLuint _program = LoadShaders("dat/example.vert", "dat/example.frag");
 
     bool      _running = true;
+    bool      _timeRunning = true;
+    int64_t   _timeN = 0; //time New
+    int       _timeS = 5; //time speed
+    
     SDL_Event _event;
     World _world;
 
@@ -129,6 +133,13 @@ int main() {
 
         glDrawElements( GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr );
         glDisableVertexAttribArray(0);
+
+        if(_timeRunning) {
+            _timeN += _timeS;
+            if(_timeN >= 10000000) {
+                _timeN = 0;
+            }
+        }
 
         SDL_GL_SwapWindow(_window);
     }
