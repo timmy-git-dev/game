@@ -120,6 +120,7 @@ int main() {
     World _world;
 
     _world._createDebugWorld(true);
+    _world.ListFiles();
 
     while (_running) {
         while (SDL_PollEvent(&_event)) {
@@ -146,6 +147,8 @@ int main() {
 
         glDrawElements( GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr );
         glDisableVertexAttribArray(0);
+
+        _world.RenderWorld(_world.__World[0]);
 
         if(_timeRunning) {
             _timeN += _timeS;

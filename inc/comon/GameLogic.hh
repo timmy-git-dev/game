@@ -17,6 +17,8 @@ class blocks { //for the world saving
     blocks blocks;
     int __devWX = 15;
     int __devWY = 5;
+    int colorLoc = -1;
+    int tilePositionLocation = -1;
     struct _WorldsData {
         int levelTries; //how many lives for the player
         std::string name;
@@ -24,13 +26,21 @@ class blocks { //for the world saving
         int maxY;
         int maxX;
     };
-        std::string _WSFS = "World/";
+        std::string _WSFS = "dat/World/";
         std::filesystem::path WSF = _WSFS; //World save folder
-        std::vector<_WorldsData> __World;
+
 
         bool _WSF_Exist = std::filesystem::is_directory(WSF);
 
         public:
+
+        std::vector<_WorldsData> __World;
+
+        void Init(GLuint program) {
+            colorLoc = glGetUniformLocation(program, "uColor");
+            tilePositionLocation =
+                glGetUniformLocation(program, "uPosition");
+        }
 
         void _createDebugWorld(bool _outputWorldData) {
             __World.push_back({});
@@ -39,84 +49,55 @@ class blocks { //for the world saving
             __World[0].maxX = 15;
             __World[0].maxY = 5;
 
-            for(int i = 0; i < __World[0].maxX; i++) {
-                __World[0].data.push_back({});
-                __World[0].data[i].push_back(i);
-                std::cout << "pushed back: " << i << std::endl;
-            } std::cout << "stopped pushing back X\n";
-            for(int i = 0; i < __World[0].maxY; i++) {
-                __World[0].data[1].push_back({});
-                __World[0].data[1].push_back(i);
+            __World[0].data.assign(
+                __World[0].maxY,
+                std::vector<int>(__World[0].maxX, AIR)
+            );
 
-                __World[0].data[3].push_back({});
-                __World[0].data[3].push_back(i);
-
-                __World[0].data[3].push_back({});
-                __World[0].data[3].push_back(i);
-
-                __World[0].data[3].push_back({});
-                __World[0].data[3].push_back(i);
-                std::cout << "pushed back: " << i << std::endl;
-            } std::cout << "stopped pushing back Y \n";
-
-            for(int x = 0; x < __World[0].maxX; x++) {
-                __World[0].data.push_back({});
-
-                for(int y = 0; y < __World[0].maxY; y++) {
-                    __World[0].data[x].push_back(0);
-                }
-            }
-            
-
-            int maxYL = 0;
-            
-
-            for(int i = 0; i < (__World[0].maxX); i++) {
-                std::cout << " loop start\n";
-                std::cout << "i=" << i << " size=" << __World[0].data[i].size() << std::endl;
-                maxYL = 0;
-                //at y 0
-                __World[0].data[i][maxYL] = 1;
-                //at y 1
-                maxYL = 1;
-                __World[0].data[i][maxYL] = 1;
-                //at y 2
-                maxYL = 2;
-                __World[0].data[i][maxYL] = 1;
-                //at y 3
-                maxYL = 3;
-                __World[0].data[i][maxYL] = 1;
-                //at y 4
-                maxYL = 4;
-                __World[0].data[i][maxYL] = 1;
-                std::cout << "loop\n";
-            }
+            __World[0].data[2][3] = GRASS;
+            __World[0].data[2][4] = GRASS;
+            __World[0].data[2][5] = GRASS;
 
             if(_outputWorldData) {
-                for(int i = 0; i < __World[0].maxX; i++) {
-                //at y 0
-                std::cout << __World[0].data[i][0];
-                //at y 1
-                std::cout << __World[0].data[i][1];
-                //at y 2
-                std::cout << __World[0].data[i][2];
-                //at y 3
-                std::cout << __World[0].data[i][3];
-                //at y 4
-                std::cout << __World[0].data[i][4] << std::endl;
+                for(int y = 0; y < __World[0].maxY; y++) {
+                    for(int x = 0; x < __World[0].maxX; x++) {
+                        std::cout << __World[0].data[y][x];
+                    }
+                    std::cout << std::endl;
+                }
             }
 
-            }
+        } void DrawTile(int blockID, int x, int y) {
+                if(blockID == AIR) {
+                    return;
+                }
+                    float posX = x * 0.1f;
+                    float posY = y * 0.1f;
 
-        }
+                switch(blockID) {
+                case GRASS:
+                    glUniform3f(colorLoc, 0.0f, 1.0f, 0.0f);
+                    break;
+                }
+                glUniform2f(tilePositionLocation, posX, posY );
+
+                glDrawArrays(GL_TRIANGLES, 0, 6 );
+
+            } void RenderWorld(_WorldsData& world) {
+            for(int y = 0; y < world.maxY; y++) {
+                for(int x = 0; x < world.maxX; x++) {
+                    DrawTile( world.data[y][x], x, y );
+                }
+            }
+            }
 
         void ListFiles() {
             std::cout << "test" << std::endl;
-            if(_WSF_Exist) { //looking if folder exists
+            if(!_WSF_Exist) { //looking if folder exists
                     dev.Error("Folder: " + _WSFS +" does not exist");
                     return;
                 } for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(WSF)) {
-                if (entry.path().extension() == ".txt") {
+                if (entry.path().extension() == ".world") {
                     std::cout << entry.path().filename() << '\n';
             }
             }
@@ -129,7 +110,7 @@ class blocks { //for the world saving
 
     public:
 
-      float _PSize = 0.2f;
+      float _PSize = 0.4f;
 
         inline void _PSetLives(int _lives) { //set player lives
             _PLives = _lives;
