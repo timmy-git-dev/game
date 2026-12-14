@@ -5,6 +5,7 @@
 #include <iostream>
 #include <comon/shader.hh>
 #include <comon/GameLogic.hh>
+#include <comon/WorldRenderer.hh>
 
 int main() {
     SDL_SetMainReady();
@@ -110,6 +111,35 @@ int main() {
    // Create the shaders, note that you can keep individual vertex and fragment shader handles if you want to
    // "mix and match" vertex/fragment shaders, but you will need separate programs for each pair of shaders.
     GLuint _program = LoadShaders("dat/example.vert", "dat/example.frag");
+   if (_program == 0) {
+       glDeleteBuffers(1, &IndexBuffer);
+       glDeleteBuffers(1, &vertexbuffer);
+       glDeleteVertexArrays(1, &VertexArrayID);
+       SDL_GL_DeleteContext(_context);
+       SDL_DestroyWindow(_window);
+       SDL_Quit();
+       return 1;
+   }
+
+   const GLint playerColorLocation = glGetUniformLocation(_program, "uColor");
+   const GLint playerPositionLocation = glGetUniformLocation(_program, "uPosition");
+   const GLint playerScaleLocation = glGetUniformLocation(_program, "uScale");
+   const GLint playerViewScaleLocation = glGetUniformLocation(_program, "uViewScale");
+   if (playerColorLocation < 0 || playerPositionLocation < 0 || playerScaleLocation < 0 ||
+       playerViewScaleLocation < 0) {
+       std::cerr << "Shader is missing a required uniform\n";
+       glDeleteProgram(_program);
+       glDeleteBuffers(1, &IndexBuffer);
+       glDeleteBuffers(1, &vertexbuffer);
+       glDeleteVertexArrays(1, &VertexArrayID);
+       SDL_GL_DeleteContext(_context);
+       SDL_DestroyWindow(_window);
+       SDL_Quit();
+       return 1;
+   }
+
+   WorldRenderer worldRenderer;
+   worldRenderer.Initialize(_program);
 
     bool      _running = true;
     bool      _timeRunning = true;
@@ -121,6 +151,17 @@ int main() {
 
     _world._createDebugWorld(true);
     _world.ListFiles();
+
+    constexpr float tileSize = 0.4f;
+    constexpr int groundTileX = 4;
+    constexpr int groundTileY = 0;
+    const WorldData& activeWorld = _world.__World[0];
+    const float playerPositionX =
+        (groundTileX - (activeWorld.maxX - 1) / 2.0f) * tileSize;
+    const float groundTileCenterY =
+        (groundTileY - (activeWorld.maxY - 1) / 2.0f) * tileSize;
+    const float playerPositionY =
+        groundTileCenterY + (tileSize + _player._PSize) / 2.0f;
 
     while (_running) {
         while (SDL_PollEvent(&_event)) {
@@ -140,7 +181,14 @@ int main() {
 
         // This full block of code is used just for binding the shader and it's parameters, to draw different "meshes" with a
         // single program, you can (and for performance reasons, should) keep the program bound for all usages of that shader.
+        const float worldViewScale = worldRenderer.Render(_world.__World[0]);
+
         glUseProgram(_program);
+        glUniform3f(playerColorLocation, 1.0f, 0.5f, 0.0f);
+        glUniform2f(playerPositionLocation, playerPositionX, playerPositionY);
+        glUniform1f(playerScaleLocation, 1.0f);
+        glUniform1f(playerViewScaleLocation, worldViewScale);
+        glBindVertexArray(VertexArrayID);
         glEnableVertexAttribArray(0);
         glBindBuffer(GL_ARRAY_BUFFER, vertexbuffer);
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void*)0);
@@ -148,7 +196,7 @@ int main() {
         glDrawElements( GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr );
         glDisableVertexAttribArray(0);
 
-        _world.RenderWorld(_world.__World[0]);
+        glBindVertexArray(0);
 
         if(_timeRunning) {
             _timeN += _timeS;
@@ -160,6 +208,11 @@ int main() {
         SDL_GL_SwapWindow(_window);
     }
 
+    worldRenderer.Shutdown();
+    glDeleteProgram(_program);
+    glDeleteBuffers(1, &IndexBuffer);
+    glDeleteBuffers(1, &vertexbuffer);
+    glDeleteVertexArrays(1, &VertexArrayID);
     SDL_GL_DeleteContext(_context);
     SDL_DestroyWindow(_window);
     SDL_Quit();
