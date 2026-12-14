@@ -18,6 +18,7 @@ class blocks { //for the world saving
     int __devWX = 15;
     int __devWY = 5;
     struct _WorldsData {
+        int levelTries; //how many lives for the player
         std::string name;
         std::vector<std::vector<int>> data;
         int maxY;
@@ -121,4 +122,20 @@ class blocks { //for the world saving
             }
         }
         
+}; class player {
+    private:
+        int _PLives;
+        std::string _Pname;
+
+    public:
+
+      float _PSize = 0.2f;
+
+        inline void _PSetLives(int _lives) { //set player lives
+            _PLives = _lives;
+        } inline void _PGiveLives(int _lives) { //give player lives
+            _PLives += _lives;
+        } inline std::string _getPName() { //geting the name from the player (for Leaderboard good)
+            return _Pname;
+        }
 };

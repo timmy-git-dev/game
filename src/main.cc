@@ -52,17 +52,32 @@ int main() {
         return 1;
     }
 
+    auto updateViewport = [&]() {
+        int width, height;
+        SDL_GL_GetDrawableSize(_window, &width, &height);
+        const int viewportSize = width < height ? width : height;
+        glViewport(
+            (width - viewportSize) / 2,
+            (height - viewportSize) / 2,
+            viewportSize,
+            viewportSize
+        );
+    };
+    updateViewport();
+
     // Set VSync, such that SDL will only swap the render-buffer if the time matches your monitors refresh rate (i.e: 60hz or 144hz for example.)
     SDL_GL_SetSwapInterval(1);
 
+    player _player;
     // Testing to determine the OpenGL version.
     std::cout << "OpenGL version: " << glGetString(GL_VERSION) << '\n';
 
+    const GLfloat _halfPSize = _player._PSize / 2.0f;
     static const GLfloat g_vertex_buffer_data[] = {
-        -0.9f, -0.9f, 0.0f,
-        0.9f, -0.9f, 0.0f,
-        0.9f,  0.9f, 0.0f,
-        -0.9f,  0.9f, 0.0f,
+        -_halfPSize, -_halfPSize, 0.0f,
+         _halfPSize, -_halfPSize, 0.0f,
+         _halfPSize,  _halfPSize, 0.0f,
+        -_halfPSize,  _halfPSize, 0.0f,
     };
     // Note: Most "GLuint"s refer to handles, or IDs to OpenGL objects stored on the GPU. It is not an address to any memory, and a handle to different
     //       objects may have the same ID, but are not the same.
@@ -98,7 +113,7 @@ int main() {
 
     bool      _running = true;
     bool      _timeRunning = true;
-    int64_t   _timeN = 0; //time New
+    int64_t   _timeN = 0; //time New | int for better precision
     int       _timeS = 5; //time speed
     
     SDL_Event _event;
@@ -115,9 +130,7 @@ int main() {
 
             if (_event.type == SDL_WINDOWEVENT && _event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
             {
-                int _width, _height;
-                SDL_GL_GetDrawableSize(_window, &_width, &_height);
-                glViewport(0, 0, _width, _height);
+                updateViewport();
             }
         }
 
@@ -136,7 +149,7 @@ int main() {
 
         if(_timeRunning) {
             _timeN += _timeS;
-            if(_timeN >= 10000000) {
+            if(_timeN >= 100) { //1 tick = 100 mtick/s
                 _timeN = 0;
             }
         }
