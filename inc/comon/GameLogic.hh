@@ -27,7 +27,7 @@ class World { //to read the world save file
     blocks blocks;
     int __devWX = 15;
     int __devWY = 5;
-        std::string _WSFS = "dat/World/";
+        std::string _WSFS = "dat/world/";
         std::filesystem::path WSF = _WSFS; //World save folder
 
 
@@ -73,7 +73,7 @@ class World { //to read the world save file
             }
             }
         }
-        
+
 }; class player {
     private:
         int _PLives;
