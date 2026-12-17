@@ -21,7 +21,7 @@ int main() {
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
     SDL_Window* _window = SDL_CreateWindow(
-        "Example",
+        "rendering World Alpha",
         SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED,
         960, 540,
@@ -120,6 +120,7 @@ int main() {
     World _world;
 
     _world._createDebugWorld(true);
+    _world.ListFiles();
 
     while (_running) {
         while (SDL_PollEvent(&_event)) {
@@ -130,6 +131,15 @@ int main() {
 
             if (_event.type == SDL_WINDOWEVENT && _event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
             {
+                int _width, _height;
+                SDL_GL_GetDrawableSize(_window, &_width, &_height);
+                std::cout << "\nwidth: " << _width << "\nheight: "<<  _height << std::endl;
+
+                _world._TilesRendertW = _width / 10;
+                _world._TilesRendertH = _height / 10;
+
+                std::cout << "\nTiles width: " << _world._TilesRendertW << "\nTiles height: "<<  _world._TilesRendertH << std::endl;
+
                 updateViewport();
             }
         }

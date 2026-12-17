@@ -4,10 +4,12 @@
 #include <fstream>
 #include <filesystem>
 #include <vector>
+#include <stdexcept>
 #include <faast/DevMode.hpp> //read the readme in "faast" for more ;)
 
 class blocks { //for the world saving
     public:
+        #define _tileSize 10 //in pixels
         #define AIR 1
         #define _PLAYER 0
         #define GRASS 2
@@ -24,13 +26,16 @@ class blocks { //for the world saving
         int maxY;
         int maxX;
     };
-        std::string _WSFS = "World/";
+        std::string _WSFS = "dat/world/";
         std::filesystem::path WSF = _WSFS; //World save folder
         std::vector<_WorldsData> __World;
 
         bool _WSF_Exist = std::filesystem::is_directory(WSF);
 
         public:
+
+        int _TilesRendertW;
+        int _TilesRendertH;
 
         void _createDebugWorld(bool _outputWorldData) {
             __World.push_back({});
@@ -56,73 +61,58 @@ class blocks { //for the world saving
 
                 __World[0].data[3].push_back({});
                 __World[0].data[3].push_back(i);
-                std::cout << "pushed back: " << i << std::endl;
-            } std::cout << "stopped pushing back Y \n";
 
-            for(int x = 0; x < __World[0].maxX; x++) {
-                __World[0].data.push_back({});
+                __World[0].data.assign( __World[0].maxY, std::vector<int>(__World[0].maxX, AIR));
 
-                for(int y = 0; y < __World[0].maxY; y++) {
-                    __World[0].data[x].push_back(0);
-                }
-            }
-            
-
-            int maxYL = 0;
-            
-
-            for(int i = 0; i < (__World[0].maxX); i++) {
-                std::cout << " loop start\n";
-                std::cout << "i=" << i << " size=" << __World[0].data[i].size() << std::endl;
-                maxYL = 0;
-                //at y 0
-                __World[0].data[i][maxYL] = 1;
-                //at y 1
-                maxYL = 1;
-                __World[0].data[i][maxYL] = 1;
-                //at y 2
-                maxYL = 2;
-                __World[0].data[i][maxYL] = 1;
-                //at y 3
-                maxYL = 3;
-                __World[0].data[i][maxYL] = 1;
-                //at y 4
-                maxYL = 4;
-                __World[0].data[i][maxYL] = 1;
-                std::cout << "loop\n";
+            for (int x = 0; x < __World[0].maxX; ++x) {
+                __World[0].data[0][x] = GRASS;
             }
 
             if(_outputWorldData) {
-                for(int i = 0; i < __World[0].maxX; i++) {
-                //at y 0
-                std::cout << __World[0].data[i][0];
-                //at y 1
-                std::cout << __World[0].data[i][1];
-                //at y 2
-                std::cout << __World[0].data[i][2];
-                //at y 3
-                std::cout << __World[0].data[i][3];
-                //at y 4
-                std::cout << __World[0].data[i][4] << std::endl;
+                for(int y = 0; y < __World[0].maxY; y++) {
+                    for(int x = 0; x < __World[0].maxX; x++) {
+                        std::cout << __World[0].data[y][x];
+                    }
+                    std::cout << std::endl;
+                }
             }
 
-            }
+        }
 
         }
 
         void ListFiles() {
-            std::cout << "test" << std::endl;
-            if(_WSF_Exist) { //looking if folder exists
-                    dev.Error("Folder: " + _WSFS +" does not exist");
-                    return;
-                } for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(WSF)) {
-                if (entry.path().extension() == ".txt") {
-                    std::cout << entry.path().filename() << '\n';
+                if(_WSF_Exist) {
+                    for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(WSF)) {
+                        if (entry.path().extension() == ".world") {
+                            std::cout << entry.path().filename() << '\n';
+                        }
+                    }
+                } else {
+                
+                    //create the folder
+                    dev.Warning("Creating World Folder");
+                    std::filesystem::create_directory(WSF);
+                    
+                    // Create an ofstream object
+                    std::ofstream file;
+
+                    // Open the file in output mode
+                    file.open(WSF / "Debug_World.world");
+
+                    // Check if the file was created successfully
+                    if (!file.is_open()) {
+                        dev.Error("Error in creating file!");
+                        return;
+                    }
+
+                    std::cout << "File created successfully.";
+
+                    // Close the file
+                    file.close();
+                }
             }
-            }
-        }
-        
-}; class player {
+        }; class player {
     private:
         int _PLives;
         std::string _Pname;
@@ -138,4 +128,4 @@ class blocks { //for the world saving
         } inline std::string _getPName() { //geting the name from the player (for Leaderboard good)
             return _Pname;
         }
-};
+    };
