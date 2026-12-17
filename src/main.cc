@@ -118,6 +118,7 @@ int main() {
     
     SDL_Event _event;
     World _world;
+    blocks _blocks;
 
     _world._createDebugWorld(true);
     _world.ListFiles();
@@ -135,7 +136,10 @@ int main() {
                 SDL_GL_GetDrawableSize(_window, &_width, &_height);
                 std::cout << "\nwidth: " << _width << "\nheight: "<<  _height << std::endl;
 
-                _world._TilesRendertW = _width / 10;
+                int tileS = _blocks._tileSize;
+
+
+                _world._TilesRendertW = _width / _blocks._tileSize;
                 _world._TilesRendertH = _height / 10;
 
                 std::cout << "\nTiles width: " << _world._TilesRendertW << "\nTiles height: "<<  _world._TilesRendertH << std::endl;

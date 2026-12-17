@@ -7,9 +7,9 @@
 #include <stdexcept>
 #include <faast/DevMode.hpp> //read the readme in "faast" for more ;)
 
-class blocks { //for the world saving
+class blocks { //the blocks
     public:
-        #define _tileSize 10 //in pixels
+        #define _tileSize 30 //in pixels
         #define AIR 1
         #define _PLAYER 0
         #define GRASS 2
