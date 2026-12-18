@@ -1,0 +1,4 @@
+Grid-Rendering implementieren:
+- Im Render-Loop ein Grid zeichnen, wenn `GameDebug` die Option `renderGrid` aktiviert hat (`_renderGrid == true`).
+- Ist `_renderGrid` deaktiviert, darf das Grid nicht gezeichnet werden.S 
+- you need todo+ extension

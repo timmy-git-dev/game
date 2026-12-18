@@ -123,6 +123,15 @@ int main() {
     _world._createDebugWorld(true);
     _world.ListFiles();
 
+    GLint _colorLoc = glGetUniformLocation(_program, "uColor");
+
+    glUniform3f(
+        _colorLoc,
+        0.0f, // R
+        1.0f, // G
+        0.0f  // B
+    );
+
     while (_running) {
         while (SDL_PollEvent(&_event)) {
             if (_event.type == SDL_QUIT)
@@ -136,13 +145,10 @@ int main() {
                 SDL_GL_GetDrawableSize(_window, &_width, &_height);
                 std::cout << "\nwidth: " << _width << "\nheight: "<<  _height << std::endl;
 
-                int tileS = _blocks._tileSize;
+                _world._TilesRendertW = _width / _tileSize;
+                _world._TilesRendertH = _height / _tileSize;
 
-
-                _world._TilesRendertW = _width / _blocks._tileSize;
-                _world._TilesRendertH = _height / 10;
-
-                std::cout << "\nTiles width: " << _world._TilesRendertW << "\nTiles height: "<<  _world._TilesRendertH << std::endl;
+                std::cout << "\nTiles X: " << _world._TilesRendertW << "\nTiles Y: "<<  _world._TilesRendertH << std::endl;
 
                 updateViewport();
             }

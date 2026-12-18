@@ -4,15 +4,18 @@
 #include <fstream>
 #include <filesystem>
 #include <vector>
-#include <stdexcept>
 #include <faast/DevMode.hpp> //read the readme in "faast" for more ;)
 
 class blocks { //the blocks
     public:
         #define _tileSize 30 //in pixels
+
         #define AIR 1
+
         #define _PLAYER 0
+        #define _PLAYERC 0.392157f, 0.117647f, 0.431373f
         #define GRASS 2
+        #define GRASSC 0.117647f, 0.823529f, 0.196078f
 }; class World { //to read the world save file
     private:
     Dev dev;
@@ -129,3 +132,8 @@ class blocks { //the blocks
             return _Pname;
         }
     };
+    //  class renderer {
+    //     void drawTile(int x, int y, int size, int r, int g, int b) {
+
+    //     }
+    // } //do later
