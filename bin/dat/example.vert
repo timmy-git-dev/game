@@ -3,7 +3,7 @@
 layout(location = 0) in vec3 vertexPosition_modelspace;
 uniform vec2 uPosition;
 uniform vec2 uViewOffset;
-uniform float uScale;
+uniform vec2 uScale;
 uniform float uViewScale;
 
 void main()

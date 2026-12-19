@@ -41,8 +41,8 @@ class blocks { //the blocks
 
         public:
 
-        int _TilesRendertW;
-        int _TilesRendertH;
+        int _TilesRendertW = 0;
+        int _TilesRendertH = 0;
 
         void _createDebugWorld(bool _outputWorldData) {
             __World.push_back({});
@@ -141,22 +141,25 @@ class blocks { //the blocks
         
         public:
 
-           void drawWorld(GLuint _program, GLuint _VAO, const World* _world, int _viewportSize) {
-            bool random = false;
-                if (_viewportSize <= 0) return;
+           void drawWorld(
+               GLuint _program,
+               GLuint _VAO,
+               const World* _world,
+               int _viewportWidth,
+               int _viewportHeight
+           ) {
 
-                int _tilesX = std::min( _world->_TilesRendertW, _viewportSize / _tileSize );
+                if (_viewportWidth <= 0 || _viewportHeight <= 0) return;
 
-                int _tilesY = std::min(_world->_TilesRendertH, _viewportSize / _tileSize );
+                const int _tilesX = _world->_TilesRendertW;
+                const int _tilesY = _world->_TilesRendertH;
 
-                if(!random) std::cout << "T Width: " << _tilesX << "\n T height: " << _tilesY << std::endl; random = true;
-
-
-                // Convert 30 pixels into OpenGL coordinates
-                float _tileWidth = (2.0f * _tileSize) / _viewportSize;
-
-                // Your existing rectangle is 0.2f wide
-                float _scale = _tileWidth / 0.2f;
+                const float _tileWidth =
+                    (2.0f * _tileSize) / _viewportWidth;
+                const float _tileHeight =
+                    (2.0f * _tileSize) / _viewportHeight;
+                const float _scaleX = _tileWidth / 0.2f;
+                const float _scaleY = _tileHeight / 0.2f;
 
                 glUseProgram(_program);
                 glBindVertexArray(_VAO);
@@ -165,7 +168,7 @@ class blocks { //the blocks
                 GLint _scaleLoc = glGetUniformLocation(_program, "uScale");
                 GLint _colorLoc = glGetUniformLocation(_program, "uColor");
 
-                glUniform1f(_scaleLoc, _scale);
+                glUniform2f(_scaleLoc, _scaleX, _scaleY);
 
                 glUniform1f(
                     glGetUniformLocation(_program, "uViewScale"),
@@ -179,7 +182,7 @@ class blocks { //the blocks
 
                 glUniform3f(_colorLoc, 1.0f, 0.0f, 0.0f);
 
-                // Draw every tile outline
+                // Draw every tile outline, the viewport clips partial edge cells.
                 for (int _y = 0; _y < _tilesY; _y++) {
                     for (int _x = 0; _x < _tilesX; _x++) {
 
@@ -187,12 +190,28 @@ class blocks { //the blocks
                             -1.0f + (_x + 0.5f) * _tileWidth;
 
                         float _posY =
-                            1.0f - (_y + 0.5f) * _tileWidth;
+                            1.0f - (_y + 0.5f) * _tileHeight;
 
                         glUniform2f(_posLoc, _posX, _posY);
 
                         glDrawArrays(GL_LINE_LOOP, 0, 4);
                     }
+                }
+
+                if (_tilesX > 0 && _tilesY > 0 &&
+                    _viewportWidth > 1 && _viewportHeight > 1) {
+                    // Keep the one-pixel perimeter stroke inside the viewport clip.
+                    const float _borderWidth =
+                        2.0f * (_viewportWidth - 1) / _viewportWidth;
+                    const float _borderHeight =
+                        2.0f * (_viewportHeight - 1) / _viewportHeight;
+                    glUniform2f(
+                        _scaleLoc,
+                        _borderWidth / 0.2f,
+                        _borderHeight / 0.2f
+                    );
+                    glUniform2f(_posLoc, 0.0f, 0.0f);
+                    glDrawArrays(GL_LINE_LOOP, 0, 4);
                 }
         }
     }; //do later

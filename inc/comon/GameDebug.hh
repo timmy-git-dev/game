@@ -19,9 +19,10 @@ class GameDebug {
         }
         }
 
-        bool IsEnabled(const std::string DOption) { //RG = RenderGrid, 
+        bool IsEnabled(const std::string DOption) { //RG = RenderGrid,
             if(DOption == "RG") {
                 return Dsettings._renderGrid;
+            }
+            return false;
         }
-    }
 };
