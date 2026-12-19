@@ -95,4 +95,19 @@ GLuint LoadShaders(const char * vertex_file_path,const char * fragment_file_path
 	glDeleteShader(FragmentShaderID);
 
 	return ProgramID;
+} namespace update {
+	inline void _updateViewport(SDL_Window* _window, int* __viewportSize) {
+		int _width, _height;
+
+		SDL_GL_GetDrawableSize(_window, &_width, &_height);
+
+		*__viewportSize = std::min(_width, _height);
+
+		glViewport(
+			(_width - *__viewportSize) / 2,
+			(_height - *__viewportSize) / 2,
+			*__viewportSize,
+			*__viewportSize
+		);
+	}
 }

@@ -3,8 +3,10 @@
 #include <SDL2/SDL.h>
 #include <glad/gl.h>
 #include <iostream>
+#include <algorithm>
 #include <comon/shader.hh>
 #include <comon/GameLogic.hh>
+#include <comon/GameDebug.hh>
 
 int main() {
     SDL_SetMainReady();
@@ -52,6 +54,7 @@ int main() {
         return 1;
     }
 
+    int _viewportSize = 0;
     auto updateViewport = [&]() {
         int width, height;
         SDL_GL_GetDrawableSize(_window, &width, &height);
@@ -119,18 +122,13 @@ int main() {
     SDL_Event _event;
     World _world;
     blocks _blocks;
+    renderer __Wrender; //renders the world
+    GameDebug _GDebug;
 
     _world._createDebugWorld(true);
     _world.ListFiles();
+    _GDebug.Enable("RG");
 
-    GLint _colorLoc = glGetUniformLocation(_program, "uColor");
-
-    glUniform3f(
-        _colorLoc,
-        0.0f, // R
-        1.0f, // G
-        0.0f  // B
-    );
 
     while (_running) {
         while (SDL_PollEvent(&_event)) {
@@ -141,21 +139,16 @@ int main() {
 
             if (_event.type == SDL_WINDOWEVENT && _event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
             {
-                int _width, _height;
-                SDL_GL_GetDrawableSize(_window, &_width, &_height);
-                std::cout << "\nwidth: " << _width << "\nheight: "<<  _height << std::endl;
-
-                _world._TilesRendertW = _width / _tileSize;
-                _world._TilesRendertH = _height / _tileSize;
-
-                std::cout << "\nTiles X: " << _world._TilesRendertW << "\nTiles Y: "<<  _world._TilesRendertH << std::endl;
-
-                updateViewport();
+                update::_updateViewport(_window, &_viewportSize);
+                _world._TilesRendertW = _viewportSize / _tileSize;
+                _world._TilesRendertH = _viewportSize / _tileSize;
             }
         }
 
         glClearColor(0.7f, 0.7f, 0.7f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        //temporary rendering t
 
         // This full block of code is used just for binding the shader and it's parameters, to draw different "meshes" with a
         // single program, you can (and for performance reasons, should) keep the program bound for all usages of that shader.
@@ -163,6 +156,10 @@ int main() {
         glEnableVertexAttribArray(0);
         glBindBuffer(GL_ARRAY_BUFFER, vertexbuffer);
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void*)0);
+        GLint _colorLoc = glGetUniformLocation(_program, "uColor");
+
+        glUniform3f( _colorLoc, 0.0f, 1.0f, 0.0f  );
+        __Wrender.drawWorld(_program, VertexArrayID, &_world, _viewportSize);
 
         glDrawElements( GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr );
         glDisableVertexAttribArray(0);

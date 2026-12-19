@@ -1,4 +1,4 @@
 Implement grid rendering:
-- Draw a grid in the render loop when `GameDebug` has the `renderGrid` option enabled (`_renderGrid == true`).
-- If `_renderGrid` is disabled, the grid must not be drawn.
-- You need the Todo+ extension
+☐ Draw a grid in the render loop when `GameDebug` has the `renderGrid` option enabled (`_renderGrid == true`). @started(26-12-18 22:07)
+☐ If `_renderGrid` is disabled, the grid must not be drawn.
+✔ You need the Todo+ extension @started(26-12-18 22:06) @done(26-12-18 22:06) @lasted(50s)

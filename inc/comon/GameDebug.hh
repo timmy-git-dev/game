@@ -1,12 +1,7 @@
 #pragma once
 
 #include <faast/DevMode.hpp>
-#include <initializer_list>
 #include <stdexcept>
-
-enum class DebugOptions {
-    renderGrid
-};
 
 class GameDebug {
     private:
@@ -18,28 +13,15 @@ class GameDebug {
 
     public:
 
-        void Enable(std::initializer_list<DebugOptions> options) {
-            for (DebugOptions option : options) {
-                switch (option) {
-                    case DebugOptions::renderGrid:
-                        Dsettings._renderGrid = true;
-                        break;
-            }
+        void Enable(const std::string DOption) { //RG = RenderGrid, 
+                if(DOption == "RG") {
+                Dsettings._renderGrid = true;
+        }
         }
 
-        bool IsEnabled(DebugOptions option) {
-            switch (option) {
-                case DebugOptions::RenderGrid:
-                    return Dsettings._renderGrid;
-
-                case DebugOptions::ShowFPS:
-                    return Dsettings._showFPS;
-
-                case DebugOptions::Hitboxes:
-                    return Dsettings._hitboxes;
-            }
-
-            return false;
+        bool IsEnabled(const std::string DOption) { //RG = RenderGrid, 
+            if(DOption == "RG") {
+                return Dsettings._renderGrid;
         }
     }
 };

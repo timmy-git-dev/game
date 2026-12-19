@@ -4,7 +4,11 @@
 #include <fstream>
 #include <filesystem>
 #include <vector>
+#include <SDL2/SDL.h>
+#include <glad/gl.h>
+#include <algorithm>
 #include <faast/DevMode.hpp> //read the readme in "faast" for more ;)
+#include "GameDebug.hh"
 
 class blocks { //the blocks
     public:
@@ -47,23 +51,23 @@ class blocks { //the blocks
             __World[0].maxX = 15;
             __World[0].maxY = 5;
 
-            for(int i = 0; i < __World[0].maxX; i++) {
-                __World[0].data.push_back({});
-                __World[0].data[i].push_back(i);
-                std::cout << "pushed back: " << i << std::endl;
-            } std::cout << "stopped pushing back X\n";
+            // for(int i = 0; i < __World[0].maxX; i++) {
+            //     __World[0].data.push_back({});
+            //     __World[0].data[i].push_back(i);
+            //     std::cout << "pushed back: " << i << std::endl;
+            // } std::cout << "stopped pushing back X\n";
             for(int i = 0; i < __World[0].maxY; i++) {
-                __World[0].data[1].push_back({});
-                __World[0].data[1].push_back(i);
+                // __World[0].data[1].push_back({});
+                // __World[0].data[1].push_back(i);
 
-                __World[0].data[3].push_back({});
-                __World[0].data[3].push_back(i);
+                // __World[0].data[3].push_back({});
+                // __World[0].data[3].push_back(i);
 
-                __World[0].data[3].push_back({});
-                __World[0].data[3].push_back(i);
+                // __World[0].data[3].push_back({});
+                // __World[0].data[3].push_back(i);
 
-                __World[0].data[3].push_back({});
-                __World[0].data[3].push_back(i);
+                // __World[0].data[3].push_back({});
+                // __World[0].data[3].push_back(i);
 
                 __World[0].data.assign( __World[0].maxY, std::vector<int>(__World[0].maxX, AIR));
 
@@ -132,8 +136,63 @@ class blocks { //the blocks
             return _Pname;
         }
     };
-    //  class renderer {
-    //     void drawTile(int x, int y, int size, int r, int g, int b) {
+     class renderer {
+        private:
+        
+        public:
 
-    //     }
-    // } //do later
+           void drawWorld(GLuint _program, GLuint _VAO, const World* _world, int _viewportSize) {
+            bool random = false;
+                if (_viewportSize <= 0) return;
+
+                int _tilesX = std::min( _world->_TilesRendertW, _viewportSize / _tileSize );
+
+                int _tilesY = std::min(_world->_TilesRendertH, _viewportSize / _tileSize );
+
+                if(!random) std::cout << "T Width: " << _tilesX << "\n T height: " << _tilesY << std::endl; random = true;
+
+
+                // Convert 30 pixels into OpenGL coordinates
+                float _tileWidth = (2.0f * _tileSize) / _viewportSize;
+
+                // Your existing rectangle is 0.2f wide
+                float _scale = _tileWidth / 0.2f;
+
+                glUseProgram(_program);
+                glBindVertexArray(_VAO);
+
+                GLint _posLoc = glGetUniformLocation(_program, "uPosition");
+                GLint _scaleLoc = glGetUniformLocation(_program, "uScale");
+                GLint _colorLoc = glGetUniformLocation(_program, "uColor");
+
+                glUniform1f(_scaleLoc, _scale);
+
+                glUniform1f(
+                    glGetUniformLocation(_program, "uViewScale"),
+                    1.0f
+                );
+
+                glUniform2f(
+                    glGetUniformLocation(_program, "uViewOffset"),
+                    0.0f, 0.0f
+                );
+
+                glUniform3f(_colorLoc, 1.0f, 0.0f, 0.0f);
+
+                // Draw every tile outline
+                for (int _y = 0; _y < _tilesY; _y++) {
+                    for (int _x = 0; _x < _tilesX; _x++) {
+
+                        float _posX =
+                            -1.0f + (_x + 0.5f) * _tileWidth;
+
+                        float _posY =
+                            1.0f - (_y + 0.5f) * _tileWidth;
+
+                        glUniform2f(_posLoc, _posX, _posY);
+
+                        glDrawArrays(GL_LINE_LOOP, 0, 4);
+                    }
+                }
+        }
+    }; //do later
